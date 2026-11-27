@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RealFix · Cancelar chaves</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f4f6;--card:#fff;--card2:#ececf0;--line:#d6d6dd;--fg:#17171b;--mute:#62626e;--red:#e0182d;--redbg:rgba(224,24,45,.09);--ok:#13884f;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08080a;--card:#141417;--card2:#1c1c21;--line:#2a2a31;--fg:#eeeef2;--mute:#8d8d99;--red:#ff2e3e;--redbg:rgba(255,46,62,.12);--ok:#35d07f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#08080a;--card:#141417;--card2:#1c1c21;--line:#2a2a31;--fg:#eeeef2;--mute:#8d8d99;--red:#ff2e3e;--redbg:rgba(255,46,62,.12);--ok:#35d07f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font:700 26px/1.1 "Space Grotesk",system-ui,sans-serif;margin:0}
+h2{font:700 16px "Space Grotesk",system-ui,sans-serif;margin:0 0 4px}
+.sub,.note{color:var(--mute);margin:0;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:10px;font:600 13px inherit;cursor:pointer}
+.tabs button.on{background:var(--redbg);border-color:var(--red);color:var(--fg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=file],textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:13px inherit}
+.mono,textarea{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12px}
+textarea{min-height:90px;resize:vertical}
+.btn{padding:9px 14px;border:1px solid var(--line);background:var(--card2);color:var(--fg);border-radius:9px;font:600 13px inherit;cursor:pointer}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.tabs button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item b{display:block}
+.item small{color:var(--mute);word-break:break-all}
+.tag{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--redbg);color:var(--red);border:1px solid var(--red)}
+#msg{min-height:20px;font-size:13px;color:var(--ok)}#msg.err{color:var(--red)}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div><h1>RealFix · Cancelar chaves</h1>
+  <p class="sub" style="margin-top:6px">Cancele a chave de um cliente, mantenha a lista de canceladas e tire acessos da versão web do painel.</p></div>
+
+  <div class="tabs" role="tablist">
+    <button class="on" data-t="a" role="tab">Cancelar chave</button>
+    <button data-t="b" role="tab">Painel web (HTML)</button>
+  </div>
+  <div id="msg" role="status"></div>
+
+  <section id="ta">
+    <div class="card">
+      <h2>Cancelar uma chave</h2>
+      <p class="note">Para o RealFix.exe, cole o ID de 6 caracteres (aparece ao lado de cada chave na aba Chaves do exe). A chave inteira só serve para a versão web: o app guarda apenas a impressão digital (SHA-256) e um trecho, nunca a chave completa.</p>
+      <div class="grid">
+        <div><label for="k">Chave ou ID</label><input id="k" type="text" class="mono" autocomplete="off" spellcheck="false" placeholder="Ex.: ABC123 ou a chave completa"></div>
+        <div><label for="nm">Nome do cliente</label><input id="nm" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: João (Discord)"></div>
+      </div>
+      <div><label for="why">Motivo (opcional)</label><input id="why" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: vazou, chargeback, não pagou"></div>
+      <div class="row" style="margin-top:12px"><button class="btn p" id="go">Cancelar chave</button></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Chaves canceladas <span id="cnt" class="tag">0</span></h2>
+        <div class="row"><button class="btn p" id="dl">Baixar revogadas.json</button><button class="btn" id="cp">Copiar</button><button class="btn" id="dj">Backup</button></div>
+      </div>
+      <div style="margin:10px 0"><input id="q" type="text" placeholder="Buscar por nome, ID ou motivo" autocomplete="off"></div>
+      <div id="list"></div>
+      <p class="note" style="margin-top:12px">Como cancelar no RealFix.exe: baixe ou copie o <span class="mono">revogadas.json</span>, abra <a href="https://github.com/Realeete-sketch/real-fix-dados/edit/main/revogadas.json" target="_blank" rel="noopener">o arquivo no GitHub</a>, cole no lugar do conteúdo e salve (Commit). O exe consulta essa lista pela internet, então não precisa de exe novo. Esta lista fica só neste navegador: baixe o Backup de vez em quando.</p><details style="margin-top:10px"><summary class="note" style="cursor:pointer">Já tenho IDs no GitHub: importar para não perder</summary><textarea id="imp" style="margin-top:8px" placeholder="Cole aqui o conteúdo atual do revogadas.json"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="impgo">Importar IDs</button></div></details>
+    </div>
+  </section>
+
+  <section id="tb" hidden>
+    <div class="card">
+      <h2>Tirar acesso da versão web</h2>
+      <p class="note">Envie o arquivo <span class="mono">RealFix_Painel_PvP.html</span>. O app lê a lista de acessos, você cancela quem quiser e baixa o arquivo novo para subir no lugar do antigo.</p>
+      <div style="margin:12px 0"><input id="f" type="file" accept=".html,text/html"></div>
+      <div id="wb" hidden>
+        <div class="scroll" id="acc"></div>
+        <div style="margin-top:12px"><label for="wk">Ou cancele colando a chave</label>
+          <div class="row"><input id="wk" type="text" class="mono" style="flex:1;min-width:200px" autocomplete="off" spellcheck="false" placeholder="Chave completa"><button class="btn" id="wgo">Cancelar</button></div></div>
+        <div class="row" style="margin-top:14px"><button class="btn p" id="wdl" disabled>Baixar HTML atualizado</button></div>
+        <p class="note" style="margin-top:12px">Atenção: quem já tem uma cópia antiga do arquivo continua entrando com a chave dela. Para valer de verdade, troque o arquivo hospedado e peça aos clientes que apaguem as cópias.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=k=>String(k).toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const SK='realfix.canceladas.v1';
+let list=[];try{list=JSON.parse(localStorage.getItem(SK)||'[]')||[]}catch(e){list=[]}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(list))}catch(e){}};
+let mt;const msg=(t,err)=>{const m=$('#msg');m.textContent=t;m.className=err?'err':'';clearTimeout(mt);mt=setTimeout(()=>m.textContent='',5000)};
+const fmt=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+
+/* abas */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#ta').hidden=b.dataset.t!=='a';$('#tb').hidden=b.dataset.t!=='b';
+});
+
+/* lista */
+function draw(){
+  const q=$('#q').value.trim().toLowerCase();
+  const rows=list.map((e,i)=>({e,i})).filter(({e})=>!q||[e.name,e.id,e.hint,e.why].join(' ').toLowerCase().includes(q)).reverse();
+  $('#cnt').textContent=list.length;
+  const box=$('#list');box.innerHTML='';
+  if(!rows.length){box.innerHTML='<p class="note">'+(list.length?'Nada encontrado.':'Nenhuma chave cancelada ainda.')+'</p>';return}
+  rows.forEach(({e,i})=>{
+    const d=document.createElement('div');d.className='item';
+    d.innerHTML='<div><b>'+esc(e.name)+'</b><small class="mono">'+(e.id?'ID '+esc(e.id):'chave '+esc(e.hint)+' · '+esc(e.hash.slice(0,12))+'… · só versão web')+'</small><br><small>'+fmt(e.t)+(e.why?' · '+esc(e.why):'')+'</small></div><button class="btn" data-i="'+i+'">Reativar</button>';
+    box.appendChild(d);
+  });
+}
+$('#list').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-i]');if(!b)return;
+  const e=list[+b.dataset.i];if(!e||!confirm('Reativar a chave de '+e.name+'? Ela deixa de constar como cancelada nesta lista.'))return;
+  list.splice(+b.dataset.i,1);save();draw();msg('Chave reativada na lista.');
+});
+$('#q').oninput=draw;
+
+async function add(raw,name,why){
+  const n=norm(raw);
+  if(n.length<6)return 'Digite o ID (6 caracteres) ou a chave completa.';
+  const e={t:Date.now(),name:name||'Sem nome',why:why||''};
+  if(n.length===6)e.id=n;else{e.hash=await sha('realfix|'+n);e.hint=n.slice(0,3)+'…'+n.slice(-3)}
+  if(list.some(x=>(e.id&&x.id===e.id)||(e.hash&&x.hash===e.hash)))return 'Essa chave já está cancelada.';
+  list.push(e);save();draw();return null;
+}
+$('#go').onclick=async()=>{
+  const r=await add($('#k').value,$('#nm').value.trim(),$('#why').value.trim());
+  if(r){msg(r,true);return}
+  $('#k').value='';$('#nm').value='';$('#why').value='';msg('Cancelada na lista. Agora publique o revogadas.json no GitHub para valer no exe.');
+};
+
+/* exportar */
+const txt=()=>'# RealFix · chaves canceladas ('+new Date().toLocaleDateString('pt-BR')+')\n'+list.map(e=>(e.id?'ID:'+e.id:'SHA256:'+e.hash)+'  # '+e.name+(e.why?' — '+e.why:'')).join('\n')+'\n';
+async function down(filename,data){
+  let d=null;try{d=await claude.use('downloads')}catch(e){}
+  if(!d){msg('Download indisponível aqui. Use “Copiar lista”.',true);return}
+  try{await d.save({filename,data});msg('Arquivo pronto.')}catch(e){if(!e||e.code!=='declined')msg('Não foi possível salvar o arquivo.',true)}
+}
+const revIds=()=>[...new Set(list.filter(e=>e.id).map(e=>e.id))];
+const revJson=()=>JSON.stringify(revIds(),null,2)+'\n';
+$('#dl').onclick=()=>revIds().length?down('revogadas.json',revJson()):msg('Nenhum ID na lista. O exe só entende IDs de 6 caracteres.',true);
+$('#dj').onclick=()=>list.length?down('backup-canceladas.json',JSON.stringify(list,null,2)):msg('A lista está vazia.',true);
+$('#cp').onclick=async()=>{
+  if(!revIds().length){msg('Nenhum ID na lista.',true);return}
+  try{await navigator.clipboard.writeText(revJson());msg('revogadas.json copiado.')}catch(e){msg('Seu navegador bloqueou a cópia.',true)}
+};
+
+/* versão web */
+let src='',acc=[],pat=null;
+const RX=/const ACCESS=\[([\s\S]*?)\];/;
+function ser(){return 'const ACCESS=['+acc.map(a=>"{u:'"+a.u.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"',h:'"+a.h+"'"+(a.exp?",exp:'"+a.exp+"'":'')+'}').join(',')+'];'}
+function drawAcc(){
+  const b=$('#acc');b.innerHTML='';
+  if(!acc.length)b.innerHTML='<p class="note">Nenhum acesso restante na lista.</p>';
+  acc.forEach((a,i)=>{
+    const d=document.createElement('div');d.className='item';
+    d.innerHTML='<div><b>'+esc(a.u)+'</b><small class="mono">'+esc(a.h.slice(0,16))+'…'+(a.exp?' · vence '+esc(a.exp.split('-').reverse().join('/')):' · sem validade')+'</small></div><button class="btn" data-r="'+i+'">Cancelar</button>';
+    b.appendChild(d);
+  });
+  $('#wdl').disabled=acc.length===(pat||[]).length;
+}
+$('#f').onchange=async ev=>{
+  const f=ev.target.files[0];if(!f)return;
+  src=await f.text();const m=src.match(RX);
+  if(!m){$('#wb').hidden=true;msg('Não achei a lista de acessos (const ACCESS) neste arquivo.',true);return}
+  acc=[...m[1].matchAll(/\{u:'((?:[^'\\]|\\.)*)',h:'([0-9a-f]{64})'(?:,exp:'([^']*)')?\}/g)].map(x=>({u:x[1].replace(/\\(.)/g,'$1'),h:x[2],exp:x[3]||''}));
+  pat=acc.slice();$('#wb').hidden=false;drawAcc();msg(acc.length+' acessos encontrados.');
+};
+async function cutAcc(i){
+  const a=acc[i];acc.splice(i,1);drawAcc();
+  const dup=list.some(x=>x.hash===a.h);
+  if(!dup){list.push({t:Date.now(),name:a.u,why:'removido da versão web',hash:a.h,hint:'(web)'});save();draw()}
+}
+$('#acc').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button[data-r]');if(!b)return;
+  const a=acc[+b.dataset.r];if(!confirm('Cancelar o acesso de '+a.u+'?'))return;
+  await cutAcc(+b.dataset.r);msg('Acesso removido. Baixe o HTML atualizado.');
+});
+$('#wgo').onclick=async()=>{
+  const n=norm($('#wk').value);if(n.length<6){msg('Cole a chave completa.',true);return}
+  const h=await sha('realfix|'+n),i=acc.findIndex(a=>a.h===h);
+  if(i<0){msg('Essa chave não está na lista deste arquivo.',true);return}
+  await cutAcc(i);$('#wk').value='';msg('Acesso removido. Baixe o HTML atualizado.');
+};
+$('#wdl').onclick=()=>down('RealFix_Painel_PvP.html',src.replace(RX,()=>ser()));
+$('#impgo').onclick=()=>{
+  const t=$('#imp').value;let ids;
+  try{const j=JSON.parse(t);ids=Array.isArray(j)?j:Object.values(j).flat()}catch(e){ids=t.split(/[\s,;"\[\]]+/)}
+  let n=0;
+  ids.map(x=>norm(x)).filter(x=>x.length===6).forEach(id=>{if(!list.some(e=>e.id===id)){list.push({t:Date.now(),name:'Importada do GitHub',why:'',id});n++}});
+  save();draw();$('#imp').value='';msg(n+' IDs importados.');
+};
+draw();
+</script>
+</body>
+</html>
